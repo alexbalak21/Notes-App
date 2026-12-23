@@ -1,8 +1,7 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, lazy, Suspense } from 'react';
 import { Box, Button, Container, Grid, Dialog, DialogTitle, DialogContent, DialogActions, Typography } from '@mui/material';
 import { FaPlus as AddIcon } from 'react-icons/fa';
 
-import AddNote from '../components/AddNote';
 import Note from '../components/Note';
 import SearchBar from '../components/SearchBar';
 import SelectBar from '../components/SelectBar';
@@ -12,9 +11,13 @@ import { useNotes } from '../hooks/useNotes';
 import { useCategories } from '../hooks/useCategories';
 import { useNoteFilters } from '../hooks/useNoteFilters';
 
+// Loaded the first time the dialog is opened
+const AddNote = lazy(() => import('../components/AddNote'));
+
 const Home = () => {
   // State for UI
   const [isAddNoteOpen, setIsAddNoteOpen] = useState(false);
+  const [hasOpenedAddNote, setHasOpenedAddNote] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(0);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -128,7 +131,10 @@ const Home = () => {
   };
 
   // UI handlers
-  const handleOpenAddNote = () => setIsAddNoteOpen(true);
+  const handleOpenAddNote = () => {
+    setHasOpenedAddNote(true);
+    setIsAddNoteOpen(true);
+  };
   const handleCloseAddNote = () => setIsAddNoteOpen(false);
   // Handle search and category changes
   const handleSearch = (query) => {
@@ -235,13 +241,17 @@ const Home = () => {
           )}
         </Grid>
 
-        <AddNote 
-          open={isAddNoteOpen} 
-          onClose={handleCloseAddNote}
-          onAddNote={handleAddNote}
-          categories={categories.filter(cat => cat.id !== 'all')}
-          onAddCategory={handleAddCategory}
-        />
+        {hasOpenedAddNote && (
+          <Suspense fallback={null}>
+            <AddNote 
+              open={isAddNoteOpen} 
+              onClose={handleCloseAddNote}
+              onAddNote={handleAddNote}
+              categories={categories.filter(cat => cat.id !== 'all')}
+              onAddCategory={handleAddCategory}
+            />
+          </Suspense>
+        )}
 
         {/* Delete Category Confirmation Dialog */}
         <Dialog

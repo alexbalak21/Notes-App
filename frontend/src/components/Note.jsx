@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useState, lazy, Suspense} from "react";
 import {
   Box,
   IconButton,
@@ -12,17 +12,21 @@ import {
 } from "@mui/material";
 import {MdEdit, MdDelete} from "react-icons/md";
 import CategoryChip from "./CategoryChip";
-import EditNote from "./EditNote";
 import {useTheme} from "@mui/material/styles";
+
+// Loaded the first time a note is edited
+const EditNote = lazy(() => import("./EditNote"));
 
 const Note = ({note, onUpdate, onDelete, categoryName, categoryColor, categories = []}) => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [hasEdited, setHasEdited] = useState(false);
   const theme = useTheme();
   const deleteColor = theme.palette.mode === "dark" ? "#F44336" : "#D32F2F";
 
   const handleEdit = (event) => {
     event.stopPropagation();
+    setHasEdited(true);
     setIsEditing(true);
   };
 
@@ -155,14 +159,18 @@ const Note = ({note, onUpdate, onDelete, categoryName, categoryColor, categories
       </Dialog>
 
       {/* Edit Note Dialog */}
-      <EditNote
-        open={isEditing}
-        onClose={() => setIsEditing(false)}
-        note={note}
-        onSave={handleSave}
-        categories={categories}
-        categoryConfig={{}}
-      />
+      {hasEdited && (
+        <Suspense fallback={null}>
+          <EditNote
+            open={isEditing}
+            onClose={() => setIsEditing(false)}
+            note={note}
+            onSave={handleSave}
+            categories={categories}
+            categoryConfig={{}}
+          />
+        </Suspense>
+      )}
     </Paper>
   );
 };

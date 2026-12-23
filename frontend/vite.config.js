@@ -12,5 +12,16 @@ export default defineConfig({
       },
     },
   },
-   build: {outDir: "../backend/templates", emptyOutDir: true},
+   build: {
+    outDir: "../backend/templates",
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // Libraries get their own files, so browsers keep them cached between releases
+        manualChunks(id) {
+          if (/node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(id)) return "react";
+        },
+      },
+    },
+  },
 })

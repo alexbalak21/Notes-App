@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import axios from '../api';
 import { API_ENDPOINTS } from '../config';
 
 const DEFAULT_CATEGORIES = [

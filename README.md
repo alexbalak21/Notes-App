@@ -119,6 +119,16 @@ A modern, full-stack notes application built with React, Vite, Material-UI, and 
 
    The backend will be available at `http://localhost:5000`
 
+   **First-time database setup** (MySQL, run before `flask run`)
+
+   Create an empty database (`CREATE DATABASE notes;`), copy `.env.exemple` to `.env`, fill in the credentials with `MYSQL_DB=notes`, then:
+
+   ```bash
+   flask init-db   # applies migrations, then adds the sample data
+   ```
+
+   After changing a model: `flask db migrate -m "message"`, review the new file, then `flask db upgrade`. Use `flask seed` to seed only.
+
 2. **Start the frontend development server** (in a new terminal)
 
    ```bash

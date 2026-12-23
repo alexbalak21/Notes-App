@@ -1,5 +1,8 @@
 from flask import Flask
 from dotenv import load_dotenv
+from flask_migrate import Migrate
+from sqlalchemy.engine import URL
+from commands import register_commands
 from extensions import db
 from controllers.note_controller import note_bp
 from controllers.category_controller import category_bp
@@ -17,13 +20,20 @@ def create_app():
         static_url_path="/assets"
     )
 
-    app.config['SQLALCHEMY_DATABASE_URI'] = (
-        f"mysql+pymysql://{os.getenv('MYSQL_USER')}:{os.getenv('MYSQL_PASSWORD')}"
-        f"@{os.getenv('MYSQL_HOST')}:{os.getenv('MYSQL_PORT', '3306')}/{os.getenv('MYSQL_DB')}"
-    )
+    # URL.create escapes special characters (@, /, #) in the password
+    app.config['SQLALCHEMY_DATABASE_URI'] = URL.create(
+        "mysql+pymysql",
+        username=os.getenv('MYSQL_USER'),
+        password=os.getenv('MYSQL_PASSWORD'),
+        host=os.getenv('MYSQL_HOST', 'localhost'),
+        port=int(os.getenv('MYSQL_PORT', '3306')),
+        database=os.getenv('MYSQL_DB'),
+    ).render_as_string(hide_password=False)
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
     db.init_app(app)
+    Migrate(app, db)
+    register_commands(app)
 
     app.register_blueprint(note_bp)
     app.register_blueprint(category_bp)
