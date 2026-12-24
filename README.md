@@ -4,7 +4,7 @@ A modern, full-stack notes application built with React, Vite, Material-UI, and 
 
 ### Notes App Live
 
-🌐 **Live App:** https://notes-app.alwaysdata.net/
+🌐 **Live App:** https://alex.alwaysdata.net/notes-app
 
 
 ### Screenshoot
